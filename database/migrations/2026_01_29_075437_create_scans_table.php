@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('scan_number'); // e.g. "Scan 1"
             $table->decimal('physical_activity', 5, 2);
             $table->decimal('nutrition', 5, 2);
-            $table->decimal('environment', 5, 2);
+            $table->decimal('enviroment', 5, 2);
             $table->decimal('psychological_wellbeing', 5, 2);
             $table->decimal('sleeping_regime', 5, 2);
             $table->timestamps();

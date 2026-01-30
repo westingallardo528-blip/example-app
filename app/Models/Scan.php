@@ -10,15 +10,14 @@ class Scan extends Model
     use HasFactory;
 
     protected $fillable = [
-        'scan_num',
-        'pysical_activity',
+        'name',
+        'dob',
+        'dot',
+        'scan_number',
+        'physical_activity',
         'nutrition',
         'enviroment',
         'psychological_wellbeing',
         'sleeping_regime',
     ];
-
-    public function user(){
-        return $this->belongsTo(User::class);
-    }
 }
