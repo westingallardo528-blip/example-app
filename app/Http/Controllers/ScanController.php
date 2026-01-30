@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Scan;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class ScanController extends Controller
 {
@@ -27,7 +28,20 @@ class ScanController extends Controller
         ]);
 
         $scan = Scan::create($validated);
-        return view('summary', compact('scan'));
+        return view('summary', compact('scan'))->with('success', 'Scan data saved successfully');
     }
+
+    public function pdf(Scan $scan)
+    {
+        $pdf = Pdf::loadView('summary_pdf', compact('scan'));
+        return $pdf->stream('summary_' . $scan->id . '.pdf');
+    }
+
+    public function print(Scan $scan)
+    {
+        return view('summary_print', compact('scan'));
+    }
+
+    
 }
 
