@@ -1,33 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit User</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-50">
-    <header class="bg-white shadow">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-            <h1 class="text-3xl font-bold text-gray-800">Edit User</h1>
-            <div class="flex items-center gap-4">
-                <span class="text-gray-600 text-sm">{{ auth()->user()->name ?? 'Admin' }}</span>
-                <form action="{{ route('logout') }}" method="POST" class="inline">
-                    @csrf
-                    <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition">
-                        Logout
-                    </button>
-                </form>
-            </div>
-        </div>
-    </header>
-    <div class="mt-10 pl-10 text-left">
+@extends ('layouts.app')
+
+@section('content')
+<div class="mt-10 pl-10 text-left">
         <a href="{{ route('users.index') }}" class="text-blue-600 hover:text-blue-800 font-semibold transition">
             ← Back to Users List
         </a>
     </div>
-    <div class="max-w-2xl mx-auto px-4 border border-gray-400">
-        <div class="bg-white rounded-lg shadow-lg p-8">
+    <div class="max-w-2xl mx-auto px-4">
+        <div class="bg-white rounded-lg shadow-2xl p-8">
             <form action="{{ route('users.update', $user->id) }}" method="POST" class="space-y-6">
                 @csrf @method('PUT')
                 <div>
@@ -78,5 +58,4 @@
             </form>
         </div>
     </div>
-</body>
-</html>
+@endsection

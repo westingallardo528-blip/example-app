@@ -33,75 +33,91 @@
 
   <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-6">
     <div class="md:col-span-2 bg-white p-6 rounded-lg shadow">
-      <form action="{{ route('summary') }}" method="POST">
+      <form action="{{ route('summary.store') }}" method="POST">
         @csrf
-
-        <!-- Name -->
         <div class="flex items-center gap-4">
           <label class="text-sm font-medium text-gray-600 w-40">Name:</label>
           <input type="text" name="name" id="name" class="flex-1 px-3 py-2 border rounded focus:ring-2 focus:ring-blue-500"
                  value="{{ old('name', auth()->user()->name) }}" readonly>
         </div>
-          @error('name') <p class="text-xs text-red-500 ml-44">{{ $message }}</p> @enderror
-
-          <!-- Date of Birth -->
-          <div class="flex items-center gap-4">
-            <label class="text-sm font-medium text-gray-600 w-40">Date of Birth:</label>
-            <input type="date" name="dob" id="dob"
-                   class="flex-1 px-3 py-2 border rounded focus:ring-2 focus:ring-blue-500"
-                   value="{{ old('dob') }}">
+        @error('name') <p class="text-xs text-red-500 ml-44">{{ $message }}</p> @enderror
+        <div class="flex items-center gap-4">
+          <label class="text-sm font-medium text-gray-600 w-40">Date of Birth:</label>
+          <div class="flex-1 flex gap-2">
+            <select id="dob_month" class="flex-1 px-3 py-2 border rounded focus:ring-2 focus:ring-blue-500">
+              <option value="">Month</option>
+              @for ($m = 1; $m <= 12; $m++)
+                <option value="{{ str_pad($m, 2, '0', STR_PAD_LEFT) }}" {{ old('dob') && Carbon\Carbon::createFromFormat('Y-m-d', old('dob'))->format('m') == str_pad($m, 2, '0', STR_PAD_LEFT) ? 'selected' : '' }}>
+                  {{ DateTime::createFromFormat('!m', $m)->format('F') }}
+                </option>
+              @endfor
+            </select>
+            <select id="dob_day" class="flex-1 px-3 py-2 border rounded focus:ring-2 focus:ring-blue-500">
+              <option value="">Day</option>
+              @for ($d = 1; $d <= 31; $d++)
+                <option value="{{ str_pad($d, 2, '0', STR_PAD_LEFT) }}" {{ old('dob') && Carbon\Carbon::createFromFormat('Y-m-d', old('dob'))->format('d') == str_pad($d, 2, '0', STR_PAD_LEFT) ? 'selected' : '' }}>
+                  {{ str_pad($d, 2, '0', STR_PAD_LEFT) }}
+                </option>
+              @endfor
+            </select>
+            <select id="dob_year" class="flex-1 px-3 py-2 border rounded focus:ring-2 focus:ring-blue-500">
+              <option value="">Year</option>
+              @for ($y = date('Y'); $y >= 1920; $y--)
+                <option value="{{ $y }}" {{ old('dob') && Carbon\Carbon::createFromFormat('Y-m-d', old('dob'))->format('Y') == $y ? 'selected' : '' }}>
+                  {{ $y }}
+                </option>
+              @endfor
+            </select>
+            <!-- Hidden input that stores the full date -->
+            <input type="hidden" name="dob" id="dob">
           </div>
-          @error('dob') <p class="text-xs text-red-500 ml-44">{{ $message }}</p> @enderror
-
-          <!-- Date of Test -->
-          <div class="flex items-center gap-4">
-            <label class="text-sm font-medium text-gray-600 w-40">Date of Test:</label>
-            <div class="flex-1 flex gap-2">
-              <input type="date" name="dot" id="dot"
-                     class="flex-1 px-3 py-2 border rounded focus:ring-2 focus:ring-blue-500"
-                     value="{{ old('dot') }}">
-              <button type="button" id="todayBtn" class="text-xs bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition whitespace-nowrap">
-                Today
-              </button>
-            </div>
+        </div>
+        @error('dob') <p class="text-xs text-red-500 ml-44">{{ $message }}</p> @enderror
+        <div class="flex items-center gap-4">
+          <label class="text-sm font-medium text-gray-600 w-40">Date of Test:</label>
+          <div class="flex-1 flex gap-2">
+            <input type="date" name="dot" id="dot"
+                    class="flex-1 px-3 py-2 border rounded focus:ring-2 focus:ring-blue-500"
+                    value="{{ old('dot') }}">
+            <button type="button" id="todayBtn" class="text-xs bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition whitespace-nowrap">
+              Today
+            </button>
           </div>
-          @error('dot') <p class="text-xs text-red-500 ml-44">{{ $message }}</p> @enderror
+        </div>
+        @error('dot') <p class="text-xs text-red-500 ml-44">{{ $message }}</p> @enderror
 
-          <!-- Scans Loop (1..4) -->
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-sm font-medium text-gray-600">Progress: <span id="scanProgress">1 / 4</span></div>
+        </div>
+        @for ($s = 1; $s <= 4; $s++)
+          <div class="scan-step mt-6 pt-4 border-t-2 border-gray-200" id="scan-step-{{ $s }}" style="display: {{ $s === 1 ? 'block' : 'none' }};">
+            <h3 class="text-lg font-semibold text-gray-800 mb-3">Scan {{ $s }}</h3>
 
-          <div class="flex items-center justify-between mb-3">
-            <div class="text-sm font-medium text-gray-600">Progress: <span id="scanProgress">1 / 4</span></div>
-          </div>
+            @foreach ($scanFields as $field => $label)
+              <div class="flex items-center gap-4">
+                <label class="text-sm font-medium text-gray-600 w-40">{{ $label }}:</label>
+                <input type="number" name="scan{{ $s }}_{{ $field }}" id="scan{{ $s }}_{{ $field }}"
+                        class="flex-1 px-3 py-2 border rounded focus:ring-2 focus:ring-blue-500 scan-input"
+                        value="{{ old('scan' . $s . '_' . $field) }}" min="1" max="100" required>
+              </div>
+              @error('scan' . $s . '_' . $field) <p class="text-xs text-red-500 ml-44">{{ $message }}</p> @enderror
+            @endforeach
 
-          @for ($s = 1; $s <= 4; $s++)
-            <div class="scan-step mt-6 pt-4 border-t-2 border-gray-200" id="scan-step-{{ $s }}" style="display: {{ $s === 1 ? 'block' : 'none' }};">
-              <h3 class="text-lg font-semibold text-gray-800 mb-3">Scan {{ $s }}</h3>
-
-              @foreach ($scanFields as $field => $label)
-                <div class="flex items-center gap-4">
-                  <label class="text-sm font-medium text-gray-600 w-40">{{ $label }}:</label>
-                  <input type="number" name="scan{{ $s }}_{{ $field }}" id="scan{{ $s }}_{{ $field }}"
-                         class="flex-1 px-3 py-2 border rounded focus:ring-2 focus:ring-blue-500 scan-input"
-                         value="{{ old('scan' . $s . '_' . $field) }}" min="1" max="10">
-                </div>
-                @error('scan' . $s . '_' . $field) <p class="text-xs text-red-500 ml-44">{{ $message }}</p> @enderror
-              @endforeach
-
-              <div class="flex justify-between mt-4">
-                <button type="button" class="bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400 prev-scan" data-scan="{{ $s }}" {{ $s === 1 ? 'disabled' : '' }}>Back</button>
-                <div class="flex gap-2">
-                  <button type="button" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 next-scan" data-scan="{{ $s }}" {{ $s === 4 ? 'disabled' : '' }}>Next</button>
-                </div>
+            <div class="flex justify-between mt-4">
+              <button type="button" class="bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400 prev-scan" data-scan="{{ $s }}" {{ $s === 1 ? 'disabled' : '' }}>Back</button>
+              <div class="flex gap-2">
+                <button type="button" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 next-scan" data-scan="{{ $s }}" {{ $s === 4 ? 'disabled' : '' }}>Next</button>
               </div>
             </div>
-          @endfor
+          </div>
+        @endfor
 
-          <button type="submit"
-                  class="w-full mt-4 px-4 py-3 bg-blue-600 text-white rounded hover:bg-blue-700 font-semibold transition">
-            Submit All Scans
-          </button>
-        </form>
-      </div>
+        <button type="submit"
+                class="w-full mt-4 px-4 py-3 bg-blue-600 text-white rounded hover:bg-blue-700 font-semibold transition">
+          Submit All Scans
+        </button>
+      </form>
+    </div>
 
       <!-- Right: Live Summary (Fixed) -->
       <div class="sticky top-24 h-fit">
@@ -147,6 +163,23 @@
   </div>
 
   <script>
+    // Combine day/month/year selectors into hidden date field
+    const dobMonth = document.getElementById('dob_month');
+    const dobDay = document.getElementById('dob_day');
+    const dobYear = document.getElementById('dob_year');
+    const dobInput = document.getElementById('dob');
+
+    function updateDobField() {
+      if (dobYear.value && dobMonth.value && dobDay.value) {
+        dobInput.value = `${dobYear.value}-${dobMonth.value}-${dobDay.value}`;
+        dobInput.dispatchEvent(new Event('change'));
+      }
+    }
+
+    dobMonth.addEventListener('change', updateDobField);
+    dobDay.addEventListener('change', updateDobField);
+    dobYear.addEventListener('change', updateDobField);
+
     // Today button for Date of Test
     document.getElementById('todayBtn').addEventListener('click', function(e) {
       e.preventDefault();
@@ -200,12 +233,27 @@
         if (first) first.focus();
       }
 
-      document.querySelectorAll('.next-scan').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const s = parseInt(btn.getAttribute('data-scan')) || 1;
-          if (s < 4) showStep(s + 1);
-        });
+    document.querySelectorAll('.next-scan').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const s = parseInt(btn.getAttribute('data-scan')) || 1;
+        const currentStep = document.getElementById('scan-step-' + s);
+        const inputs = currentStep.querySelectorAll('input');
+
+        let allValid = true;
+        for (const input of inputs) {
+          if (!input.checkValidity()) {
+            input.reportValidity();
+            allValid = false;
+            break;
+          }
+        }
+
+        if (allValid && s < 4) {
+          showStep(s + 1);
+        }
       });
+    });
+
 
       document.querySelectorAll('.prev-scan').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -213,8 +261,6 @@
           if (s > 1) showStep(s - 1);
         });
       });
-
-      // ensure step 1 shown on load
       showStep(1);
     });
   </script>

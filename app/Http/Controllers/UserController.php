@@ -9,7 +9,7 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::all();
+        $users = User::orderBy('is_admin', 'desc')->orderBy('name')->get();
         return view('users.index', compact('users'));
     }
 
@@ -21,15 +21,19 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users',
-            'password' => 'required|min:6',
+            'name'         => 'required|string|max:255',
+            'email'        => 'required|email|unique:users',
+            'password'     => 'required|min:6',
+            'phone_number' => 'nullable|string|max:255',
+            'address'      => 'nullable|string|max:255',
         ]);
 
         User::create([
-            'name'     => $validated['name'],
-            'email'    => $validated['email'],
-            'password' => bcrypt($validated['password']),
+            'name'         => $validated['name'],
+            'email'        => $validated['email'],
+            'password'     => bcrypt($validated['password']),
+            'phone_number' => $validated['phone_number'] ?? null,
+            'address'      => $validated['address'] ?? null,
         ]);
 
         return redirect()->route('users.index')->with('success', 'User created successfully');

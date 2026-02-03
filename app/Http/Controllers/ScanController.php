@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Scan;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Auth;
 
 class ScanController extends Controller
 {
     public function index()
     {
-        $user = auth()->user();
+        $user = Auth::user();
         return view('scan', compact('user'));
     }
 
@@ -25,11 +26,11 @@ class ScanController extends Controller
 
         // Add scan-specific rules for 4 scans
         for ($i = 1; $i <= 4; $i++) {
-            $rules["scan{$i}_physical_activity"] = 'required|numeric|min:1|max:10';
-            $rules["scan{$i}_nutrition"] = 'required|numeric|min:1|max:10';
-            $rules["scan{$i}_enviroment"] = 'required|numeric|min:1|max:10';
-            $rules["scan{$i}_psychological_wellbeing"] = 'required|numeric|min:1|max:10';
-            $rules["scan{$i}_sleeping_regime"] = 'required|numeric|min:1|max:10';
+            $rules["scan{$i}_physical_activity"] = 'required|numeric|min:1|max:100';
+            $rules["scan{$i}_nutrition"] = 'required|numeric|min:1|max:100';
+            $rules["scan{$i}_enviroment"] = 'required|numeric|min:1|max:100';
+            $rules["scan{$i}_psychological_wellbeing"] = 'required|numeric|min:1|max:100';
+            $rules["scan{$i}_sleeping_regime"] = 'required|numeric|min:1|max:100';
         }
 
         $data = $request->validate($rules);
@@ -50,7 +51,16 @@ class ScanController extends Controller
             ]);
         }
 
-        return redirect()->route('scan')->with('success', 'All 4 scans saved successfully.');
+        // Redirect to summary page with the newly created scans
+        return view('summary', ['scans' => collect($created)]) 
+            ->with('success', 'All 4 scans saved successfully.');
+    }
+
+    public function summary($userId)
+    {
+        // Fetch all scans for this user
+        $scans = Scan::where('name', Auth::user()->name)->orderBy('created_at', 'desc')->get();
+        return view('summary', compact('scans'));
     }
 
     public function pdf(Scan $scan)
@@ -64,6 +74,9 @@ class ScanController extends Controller
         return view('summary_print', compact('scan'));
     }
 
-    
-}
+    public function show(Scan $scan)
+    {
+        return view('summary', compact('scan'));
+    }
 
+}
