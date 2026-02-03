@@ -3,59 +3,57 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Scan;
+use Illuminate\Support\Facades\Auth;
+use App\Models\User;
 
 class HomepageController extends Controller
 {
     /**
-     * Show homepage with all scans.
+     * Show the login page.
      */
     public function index()
     {
-        $scans = Scan::all();
-        return view('homepage', compact('scans'));
+        if (Auth::check()) {
+            return redirect()->route('scan');
+        }
+        return view('homepage');
     }
 
     /**
-     * Store 4 scans (Scan 1–4).
+     * Handle login request.
      */
-    public function storeScans(Request $request)
+    public function login(Request $request)
     {
-        $data = $request->validate([
-            'scan1_physical_activity' => 'required|numeric|min:1|max:5',   
-            'scan1_nutrition' => 'required|numeric|min:1|max:5',
-            'scan1_environment' => 'required|numeric|min:1|max:5',
-            'scan1_psychological_wellbeing' => 'required|numeric|min:1|max:5',
-            'scan1_sleeping_regime' => 'required|numeric|min:1|max:5',
-            'scan2_physical_activity' => 'required|numeric|min:1|max:5',
-            'scan2_nutrition' => 'required|numeric|min:1|max:5',
-            'scan2_environment' => 'required|numeric|min:1|max:5',
-            'scan2_psychological_wellbeing' => 'required|numeric|min:1|max:5',
-            'scan2_sleeping_regime' => 'required|numeric|min:1|max:5',
-            'scan3_physical_activity' => 'required|numeric|min:1|max:5',
-            'scan3_nutrition' => 'required|numeric|min:1|max:5',
-            'scan3_environment' => 'required|numeric|min:1|max:5',
-            'scan3_psychological_wellbeing' => 'required|numeric|min:1|max:5',
-            'scan3_sleeping_regime' => 'required|numeric|min:1|max:5',
-            'scan4_physical_activity' => 'required|numeric|min:1|max:5',
-            'scan4_nutrition' => 'required|numeric|min:1|max:5',
-            'scan4_environment' => 'required|numeric|min:1|max:5',
-            'scan4_psychological_wellbeing' => 'required|numeric|min:1|max:5',
-            'scan4_sleeping_regime' => 'required|numeric|min:1|max:5',
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|min:6',
         ]);
 
-        for ($i = 1; $i <= 4; $i++) {
-            \App\Models\Scan::create([
-                'scan_number' => "Scan $i",
-                'physical_activity' => $data["scan{$i}_physical_activity"],
-                'nutrition' => $data["scan{$i}_nutrition"],
-                'environment' => $data["scan{$i}_environment"],
-                'psychological_wellbeing' => $data["scan{$i}_psychological_wellbeing"],
-                'sleeping_regime' => $data["scan{$i}_sleeping_regime"],
-            ]);
+        if (Auth::attempt($credentials, $request->has('remember'))) {
+            $request->session()->regenerate();
+            
+            $user = Auth::user();
+            if ($user->is_admin) {
+                return redirect()->route('users.index')->with('success', 'Logged in successfully as Admin!');
+            }
+            
+            return redirect()->route('scan')->with('success', 'Logged in successfully!');
         }
 
-        return redirect()->route('homepage')->with('success', 'Scans saved successfully.');
+        return redirect()->route('homepage')->withErrors([
+            'email' => 'The provided credentials do not match our records.',
+        ])->onlyInput('email');
     }
 
+    /**
+     * Handle logout request.
+     */
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('homepage');
+    }
 }

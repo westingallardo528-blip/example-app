@@ -2,246 +2,85 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lifestyle</title>
+  <title>Login</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100">
-  <div class="max-w-8xl mx-auto mt-10 grid grid-cols-2 gap-6">
+<body class="bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center min-h-screen">
+  <div class="w-full max-w-md">
+    <div class="bg-white rounded-lg shadow-lg p-8">
+      <h1 class="text-3xl font-bold text-center text-gray-800 mb-2">Welcome</h1>
+      <p class="text-center text-gray-600 mb-6">Sign in to your account</p>
 
-    <!-- Left: Form -->
-    <div class="bg-white p-6 rounded shadow h-screen overflow-y-auto">
-      <form id="scanForm" method="POST" action="{{ route('homepage.storeScans') }}">
+      @if ($errors->any())
+        <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+          <ul>
+            @foreach ($errors->all() as $error)
+              <li>{{ $error }}</li>
+            @endforeach
+          </ul>
+        </div>
+      @endif
+
+      @if (session('success'))
+        <div class="mb-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
+          {{ session('success') }}
+        </div>
+      @endif
+
+      <form method="POST" action="{{ route('homepage.login') }}" class="space-y-4">
         @csrf
 
-        <!-- progress bar -->
-        <div class="flex justify-between mb-6 text-sm font-bold">
-          <div id="bar1" class="flex-1 text-center text-blue-600">Scan 1</div>
-          <div id="bar2" class="flex-1 text-center text-gray-400">Scan 2</div>
-          <div id="bar3" class="flex-1 text-center text-gray-400">Scan 3</div>
-          <div id="bar4" class="flex-1 text-center text-gray-400">Scan 4</div>
+        <div>
+          <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            value="{{ old('email') }}"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+            required
+          >
+          @error('email')
+            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+          @enderror
         </div>
 
-        <!-- scan form -->
-        <div id="scanContainer"></div>
-
-        <!-- Additional Info -->
-        <div id="otherInputs" class="mt-6">
-          <h2 class="text-xl font-bold mb-4">Additional Info</h2>
-
-          <label class="block mb-2">Stress Level (1–10)</label>
-          <input type="number" name="stress_level" min="1" max="10"
-                class="w-full border rounded p-2 mb-4">
-
-          <label class="block mb-2">Energy Level (1–10)</label>
-          <input type="number" name="energy_level" min="1" max="10"
-                class="w-full border rounded p-2 mb-4">
+        <div>
+          <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+          <input 
+            type="password" 
+            id="password" 
+            name="password" 
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+            required
+          >
+          @error('password')
+            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+          @enderror
         </div>
 
-        <button type="submit" 
-                class="mt-6 bg-green-600 text-white px-6 py-2 rounded">
-          Save All Scans
+        <div class="flex items-center">
+          <input 
+            type="checkbox" 
+            id="remember" 
+            name="remember" 
+            class="h-4 w-4 text-blue-600 rounded"
+          >
+          <label for="remember" class="ml-2 text-sm text-gray-700">Remember me</label>
+        </div>
+
+        <button 
+          type="submit" 
+          class="w-full bg-blue-600 text-white font-semibold py-2 rounded-lg hover:bg-blue-700 transition"
+        >
+          Sign In
         </button>
       </form>
-    </div>
 
-    <!-- Right: Fixed Summary -->
-    <div class="sticky top-6 h-fit self-start">
-      <div class="bg-gray-50 border border-gray-300 rounded-lg shadow-md p-6">
-        <h2 class="text-xl font-bold mb-4">Summary</h2>
-        <div id="summary" class="grid grid-cols-2 gap-4 text-gray-700">
-          <div id="summary1" class="p-3 bg-white rounded border">
-            <strong>Scan 1:</strong>
-            <div id="summary1_fields" class="grid grid-cols-2 gap-x-2 mt-2"></div>
-          </div>
-          <div id="summary2" class="p-3 bg-white rounded border">
-            <strong>Scan 2:</strong>
-            <div id="summary2_fields" class="grid grid-cols-2 gap-x-2 mt-2"></div>
-          </div>
-          <div id="summary3" class="p-3 bg-white rounded border">
-            <strong>Scan 3:</strong>
-            <div id="summary3_fields" class="grid grid-cols-2 gap-x-2 mt-2"></div>
-          </div>
-          <div id="summary4" class="p-3 bg-white rounded border">
-            <strong>Scan 4:</strong>
-            <div id="summary4_fields" class="grid grid-cols-2 gap-x-2 mt-2"></div>
-          </div>
-        </div>
-        <div id="summaryOther" class="p-3 bg-white rounded border mt-4">
-          <strong>Additional Info:</strong>
-          <div id="summaryOther_fields" class="grid grid-cols-2 gap-x-2 mt-2"></div>
-        </div>
-      </div>
+      <p class="text-center text-gray-600 text-sm mt-6">
+        Don't have an account? <a href="{{ route('users.create') }}" class="text-blue-600 font-semibold hover:underline">Sign up here</a>
+      </p>
     </div>
   </div>
-
-<script>
-  let scans = {};
-
-  const scansCount = 4;
-  const fields = ["physical_activity", "nutrition", "environment", "psychological_wellbeing", "sleeping_regime"];
-  const container = document.getElementById("scanContainer");
-
-  // Build scan steps dynamically
-  for (let step = 1; step <= scansCount; step++) {
-    let inputsHTML = fields.map(f => `
-      <div class="flex items-center mb-2">
-        <label class="w-40 font-semibold capitalize">
-          ${f.replace(/_/g, " ")} :
-        </label>
-        <input type="text" 
-              name="scan${step}_${f}" 
-              class="flex-1 border rounded p-2" />
-      </div>
-    `).join("");
-
-    let navHTML = "";
-    if (step > 1) {
-      navHTML += `<button type="button" onclick="prevStep(${step-1})"
-                    class="bg-gray-500 text-white px-4 py-2 rounded">Back</button>`;
-    }
-    if (step < scansCount) {
-      navHTML += `<button type="button" onclick="nextStep(${step+1})"
-                    class="bg-blue-500 text-white px-4 py-2 rounded">Next</button>`;
-    }
-
-    container.innerHTML += `
-      <div id="scan${step}" class="scan-step ${step === 1 ? "" : "hidden"}">
-        ${inputsHTML}
-        <div class="flex justify-between mt-4">${navHTML}</div>
-      </div>
-    `;
-  }
-
-    function prevStep(step) {
-        showStep(step);
-    }
-
-    function nextStep(step) {
-    showStep(step);
-    }
-
-
-    function showStep(step) {
-        document.querySelectorAll('.scan-step').forEach(el => el.classList.add('hidden'));
-        document.getElementById('scan' + step).classList.remove('hidden');
-        updateProgress(step);
-    }
-
-    function validateOtherInputs() {
-        let valid = true;
-        const otherInputs = document.querySelectorAll('#otherInputs input');
-
-        otherInputs.forEach(input => {
-        const value = input.value.trim();
-
-        if (!value) {
-            valid = false;
-            input.classList.add('border-red-500');
-        } else {
-            input.classList.remove('border-red-500');
-
-            // Range check for stress/energy levels
-            if (input.name === "stress_level" || input.name === "energy_level") {
-            const num = parseInt(value, 10);
-            if (isNaN(num) || num < 1 || num > 10) {
-                valid = false;
-                input.classList.add('border-red-500');
-            }
-            }
-
-            // Save into scans.other
-            scans["other"] = scans["other"] || {};
-            scans["other"][input.name] = value;
-        }
-    });
-
-    if (!valid) {
-      alert("Please fill in valid values for Additional Info (1–10).");
-    }
-
-    updateOtherSummary();
-        return valid;
-    }
-
-
-    function updateSummary(step) {
-    const fields = ["physical_activity", "nutrition", "environment", "psychological_wellbeing", "sleeping_regime"];
-    const summaryFields = document.getElementById(`summary${step}_fields`);
-    summaryFields.innerHTML = "";
-
-    fields.forEach(f => {
-        const value = scans[`scan${step}`]?.[`scan${step}_${f}`] || "";
-        summaryFields.innerHTML += `
-        <div class="text-left py-2 font-semibold capitalize">${f.replace(/_/g,' ')}</div>
-        <div class="py-2">: ${value}</div>
-        `;
-    });
-    }
-
-
-    //progress
-    function updateProgress(step) {
-        for (let i = 1; i <= 4; i++) {
-            const bar = document.getElementById('bar' + i);
-            bar.classList.remove('text-blue-600','text-green-600','text-gray-400');
-
-            if (i < step) {
-            bar.classList.add('text-green-600');
-            } else if (i === step) {
-            bar.classList.add('text-blue-600');
-            bar.innerHTML = `Scan ${i}`;
-            } else {
-            bar.classList.add('text-gray-400');
-            bar.innerHTML = `Scan ${i}`;
-            }
-        }
-    }
-
-    // live summary
-    document.addEventListener("DOMContentLoaded", () => {
-        document.querySelectorAll('input').forEach(input => {
-            input.addEventListener('input', () => {
-                const match = input.name.match(/scan(\d+)_/);
-                if (match) {
-                const step = match[1];
-                scans[`scan${step}`] = scans[`scan${step}`] || {};
-                scans[`scan${step}`][input.name] = input.value;
-                updateSummary(step);
-                } else {
-                // handle other inputs
-                scans["other"] = scans["other"] || {};
-                scans["other"][input.name] = input.value;
-                updateOtherSummary();
-                }
-            });
-        });
-    });
-
-    function updateOtherSummary() {
-        const summaryFields = document.getElementById("summaryOther_fields");
-        summaryFields.innerHTML = "";
-
-        for (const [name, value] of Object.entries(scans["other"] || {})) {
-            summaryFields.innerHTML += `
-                <div class="text-left py-2 font-semibold capitalize">${name.replace('_',' ')}</div>
-                <div class="py-2">: ${value}</div>
-            `;
-        }
-    }
-
-    // add hidden inputs
-    document.getElementById('scanForm').addEventListener('submit', function() {
-        this.querySelectorAll('input[type="hidden"]').forEach(el => el.remove());
-        for (const [scanKey, fields] of Object.entries(scans)) {
-        for (const [name, value] of Object.entries(fields)) {
-            const hidden = document.createElement('input');
-            hidden.type = 'hidden';
-            hidden.name = name;
-            hidden.value = value;
-            this.appendChild(hidden);
-        }
-        }
-    });
-</script>
 </body>
 </html>
