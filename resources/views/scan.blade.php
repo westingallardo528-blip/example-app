@@ -31,8 +31,8 @@
     </div>
   </header>
 
-  <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-    <div class="md:col-span-2 bg-white p-6 rounded-lg shadow">
+  <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-lg shadow">
       <form action="{{ route('summary.store') }}" method="POST">
         @csrf
         <div class="flex items-center gap-4">

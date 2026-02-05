@@ -46,7 +46,6 @@
   </div>
 
   <script>
-    // Auto open print dialog when this page is opened in a new tab
     window.onload = function() {
       setTimeout(function(){ window.print(); }, 300);
     };

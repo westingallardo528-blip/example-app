@@ -35,7 +35,6 @@ class ScanController extends Controller
 
         $data = $request->validate($rules);
 
-        // Create four Scan records
         $created = [];
         for ($i = 1; $i <= 4; $i++) {
             $created[] = Scan::create([
